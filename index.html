@@ -210,11 +210,18 @@ header h1 i{transform:translateY(-.17em);text-align:center}
 .doneCard #when:before{animation:sweep 1.35s 1.05s ease-out both}
 @keyframes sweep{0%{translate:-55%;opacity:0}45%{opacity:.84}100%{translate:55%;opacity:0}}
 @media(prefers-reduced-motion:reduce){#foil.doneCard #when{transition:none}}
+/* Keep the invitation mobile-width and scroll vertically through its pages. */
+html{overflow-x:hidden;overflow-y:auto;overscroll-behavior-x:none}
+body.done{width:100%;height:auto;min-height:100svh;overflow:visible;overscroll-behavior-y:contain;touch-action:auto}
+main{display:block;width:min(100%,740px);max-width:740px;height:auto;margin-inline:auto;overflow-x:clip;overflow-y:visible;transform:none}
+main>header{display:flex;flex:initial;width:100%;height:100svh;min-height:0;overflow:visible}
+main>section,main>footer{display:block;flex:initial;width:100%;height:auto;min-height:0;overflow:visible}
+@media(max-width:740px){main{width:100%}main>header{padding-left:12px;padding-right:12px}}
 </style>
 <div id=palace></div><div id=petals aria-hidden=true></div>
 <button id=intro><span lang="pa">ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ॥<br>ਨਾਨਕ ਸਤਿਗੁਰੁ ਤਿਨਾ ਮਿਲਾਇਆ<br>ਜਿਨਾ ਧੁਰੇ ਪਇਆ ਸੰਜੋਗੁ ॥</span><img src=case.webp alt="Golden invitation case"><em>Tap to open</em></button>
 <div class=rod style="--end:0%"></div><div class=rod style="--end:100%"></div>
-<audio autoplay preload="auto" loop src=Jashn-E-Bahaaraa-Flute.mp3 id=song></audio><button id=music aria-label="Play music">♪</button>
+<audio preload="none" loop src=Jashn-E-Bahaaraa-Flute.mp3 id=song></audio><button id=music aria-label="Play music">♪</button>
 <main><header>
 <svg viewBox="0 0 600 110" preserveAspectRatio="none" fill="none" stroke="currentColor"><defs><pattern id="net" width="24" height="40" patternUnits="userSpaceOnUse"><path d="M0 20L12 0L24 20L12 40Z" opacity=".6"/><path fill="currentColor" d="M10 20l2 -4 2 4 -2 4z"/></pattern></defs><path d="M1 100V1H599V100M7 91V7H593V91"/><path fill="url(#net)" d="M13 13H587V90Q550 47 518 82Q480 45 443 75Q410 41 380 70Q300 -5 220 70Q190 41 157 75Q120 45 82 82Q50 47 13 90Z"/><path d="M300 42v12l-5 6 5 7 5-7-5-6"/></svg>
 <b lang=pa>ੴ</b><small>With Waheguru’s blessings</small><p>Join our families for the wedding of</p>
@@ -246,40 +253,41 @@ const events=[
 const phones='<p>S. Naresh Singh<br><a href="tel:+919105895792">91058 95792</a> · <a href="tel:+918941998996">89419 98996</a></p>'
 $("#family").innerHTML='<h2>Our families</h2><small>Parents of the groom</small><p>Sardarni Kiranjeet Kaur &amp; S. Naresh Singh</p><small>Parents of the bride</small><p>Mrs. Anita Grover &amp; Mr. Omprakash Grover<br>Narpat Nagar, Rudrapur, U.S. Nagar</p><small>With love from</small><p>Amar Kaur &amp; Late Ramesh Singh<br>Rajni Kaur &amp; Rajendar Singh<br>Manjeet Kaur &amp; Hemendar Singh<br>and all our Nanke &amp; Dadke</p><small>A special invitation from</small><p>Jasmine Kaur &amp; Gurbakshish Singh<br>Sarvesh Kaur &amp; Kamaljeet Singh<br>Sahajpal Singh · Prabhjot Singh</p><small>Our little stars</small><p>Bani Kaur &amp; Akaaldeep Singh</p><small>For directions</small>'+phones
 history.scrollRestoration='manual';window.scrollTo({top:0,behavior:'instant'});const song=$('#song'),music=$('#music'),intro=$('#intro'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches
-let muted=false;try{muted=localStorage.shiMuted==="1"}catch{};if(muted){song.autoplay=false;song.pause()}
+let muted=false;try{muted=localStorage.shiMuted==="1"}catch{};song.autoplay=false
 song.volume=.75
-music.onclick=()=>{muted=!song.paused;try{localStorage.shiMuted=muted?"1":"0"}catch{};muted?song.pause():song.play().catch(()=>{})}
+music.onclick=()=>{
+ if(song.paused){muted=false;song.play().catch(()=>{})}
+ else{muted=true;song.pause()}
+ try{localStorage.shiMuted=muted?"1":"0"}catch{}
+}
 song.onplay=()=>{music.textContent='♫';music.ariaLabel='Pause music'}
 song.onpause=()=>{music.textContent='♪';music.ariaLabel='Play music'}
-if(muted)song.onpause();else if(song.paused) song.play().catch(()=>{})
-else song.onplay()
+if(muted)song.onpause()
 function openInvite(){
  if(intro.disabled)return
- if(!muted&&song.paused)song.play().catch(()=>{})
  intro.disabled=true
- if(!reduce)intro.animate([{transform:'scale(1)'},{transform:'scale(1.14)',offset:.45},{transform:'scale(.87,.12)',opacity:0}],{duration:640,fill:'forwards'})
+ if(!reduce&&typeof intro.animate==='function')try{intro.animate([{transform:'scale(1)'},{transform:'scale(1.14)',offset:.45},{transform:'scale(.87,.12)',opacity:0}],{duration:640,fill:'forwards'})}catch{}
  document.body.classList.add('open')
  setTimeout(()=>{intro.hidden=true;document.body.classList.add('done');wind.observe(card)},reduce?0:2130)
 }
 for(const kind of ['pointerdown','touchstart','click','wheel'])intro.addEventListener(kind,openInvite,{passive:true})
 window.addEventListener('keydown',e=>{if(!intro.disabled&&e.target!==music&&['ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();openInvite()}})
-window.addEventListener('touchend',()=>{if(intro.disabled&&!muted&&song.paused)song.play().catch(()=>{})},{passive:true})
 for(let i=0;i<15;i++)$('#petals').innerHTML+='<i style="font-size:'+(10+i%10)+'px;left:'+Math.random()*94+'%;animation-duration:'+(10+i%7)+'s;animation-delay:-'+i+'s">'+(i%3?'❧':'✻')+'</i>'
 function clock(){
  let t=Math.ceil((Date.parse('2027-01-27T03:00:00+05:30')-Date.now())/1000)
  $('#time').innerHTML=t<=0?'With love, Sharanjeet &amp; Shilpi':[Math.floor(t/86400),Math.floor(t/3600)%24,Math.floor(t/60)%60,t%60].map((x,i)=>'<small><b>'+String(x).padStart(2,'0')+'</b>'+['Days','Hours','Minutes','Seconds'][i]+'</small>').join('')
 }
 const blooms=$('#flowers'), card=$('#foil')
-let flown=false,flights=[]
+let flown=false
 function scatter(){
  blooms.replaceChildren()
  const rand=Math.random
- for(let i=0;i<165;i++){
+ for(let i=0;i<96;i++){
  const f=document.createElement('i')
- const angle=rand()*2*Math.PI,r=i<149?Math.sqrt(rand()):1.05+rand()*.16
+ const angle=rand()*2*Math.PI,r=i<86?Math.sqrt(rand()):1.05+rand()*.16
  const x=50+Math.cos(angle)*r*46,y=50+Math.sin(angle)*r*44
  const color=i%20<12?0:i%20<17?50:100
- f.style.cssText='left:'+x+'%;top:'+y+'%;width:'+(i<149?10+rand()*9:6+rand()*5)+'%;--a:'+rand()*360+'deg;--spot:'+Math.floor(rand()*3)*50+'% '+color+'%'
+ f.style.cssText='left:'+x+'%;top:'+y+'%;width:'+(i<86?10+rand()*9:6+rand()*5)+'%;--a:'+rand()*360+'deg;--spot:'+Math.floor(rand()*3)*50+'% '+color+'%'
  blooms.append(f)
  }
 }
@@ -288,35 +296,28 @@ function uncover(){
  flown=true
  card.classList.add('doneCard')
  $('#when').removeAttribute('aria-hidden')
- if(reduce||!blooms.animate){blooms.hidden=true;return}
- flights=Array.from(blooms.children,(f,i)=>{
+ if(reduce||typeof Element.prototype.animate!=='function'){blooms.hidden=true;return}
+ Array.from(blooms.children,(f,i)=>{
  const rand=Math.random, dy=50+rand()*165, dx=Math.min(70,innerWidth*.09)+rand()*75
  const drift=i%21===0,sign=rand()<.5?-1:1
- const delay=i>=160?100+rand()*170:380+parseFloat(f.style.left)*6+rand()*210
- return f.animate([
- {translate:'0px 0px',opacity:1},
- {translate:dx*.12+'px -'+dy*.23+'px',rotate:sign*32+'deg',offset:.26},
- {translate:dx+'px -'+dy+'px',rotate:sign*152+'deg',opacity:.96,offset:.62},
- {translate:(drift?dx*1.45:innerWidth*.5+210)+'px '+(drift?220:-dy*.65)+'px',rotate:sign*395+'deg',opacity:0,scale:.52}
- ],{duration:drift?2950:1420+rand()*420,delay,easing:'cubic-bezier(.33,0,.5,1)',fill:'forwards'})
+ const delay=i>=86?100+rand()*170:380+parseFloat(f.style.left)*6+rand()*210
+ try{
+ const animation=f.animate([
+  {translate:'0px 0px',opacity:1},
+  {translate:dx*.12+'px -'+dy*.23+'px',rotate:sign*32+'deg',offset:.26},
+  {translate:dx+'px -'+dy+'px',rotate:sign*152+'deg',opacity:.96,offset:.62},
+  {translate:(drift?dx*1.45:innerWidth*.5+210)+'px '+(drift?220:-dy*.65)+'px',rotate:sign*395+'deg',opacity:0,scale:.52}
+ ],{duration:drift?2950:1420+rand()*420,delay,easing:'cubic-bezier(.33,0,.5,1)'})
+ animation.onfinish=()=>{f.style.opacity='0';animation.onfinish=null}
+ }catch{f.hidden=true}
  })
-}
-function resetPetals(){
- if(!flown)return
- flown=false
- flights.forEach(a=>a.cancel());flights=[]
- card.classList.remove('doneCard')
- $('#when').setAttribute('aria-hidden','true')
- blooms.hidden=false;scatter()
 }
 scatter();clock();setInterval(clock,1000)
 const wind=new IntersectionObserver(entries=>{
  for(const e of entries){
  if(e.target===card&&e.intersectionRatio>=.55&&intro.hidden)uncover()
- if(e.target!==card&&!e.isIntersecting)resetPetals()
  }
 },{threshold:[0,.55]})
-wind.observe($('#reveal'))
 function venue(l){
  const [v,a]=loc[l].split('|')
  return '<h3>'+v+'</h3><p>'+a+'</p><a target=_blank rel=noopener href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((l?v+' ':'')+a)+'">'+(l?'View venue':'Find Sarkari Road')+' on Maps ↗</a>'
