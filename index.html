@@ -312,12 +312,27 @@ function uncover(){
  }catch{f.hidden=true}
  })
 }
+function resetPetals(){
+ if(!flown)return
+ flown=false
+ card.classList.remove('doneCard')
+ $('#when').setAttribute('aria-hidden','true')
+ blooms.hidden=false
+ for(const petal of blooms.children){
+  if(typeof petal.getAnimations==='function')petal.getAnimations().forEach(animation=>animation.cancel())
+  petal.style.opacity=''
+  petal.hidden=false
+ }
+ scatter()
+}
 scatter();clock();setInterval(clock,1000)
 const wind=new IntersectionObserver(entries=>{
  for(const e of entries){
  if(e.target===card&&e.intersectionRatio>=.55&&intro.hidden)uncover()
+ if(e.target.id==='reveal'&&e.intersectionRatio===0)resetPetals()
  }
 },{threshold:[0,.55]})
+wind.observe($('#reveal'))
 function venue(l){
  const [v,a]=loc[l].split('|')
  return '<h3>'+v+'</h3><p>'+a+'</p><a target=_blank rel=noopener href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((l?v+' ':'')+a)+'">'+(l?'View venue':'Find Sarkari Road')+' on Maps ↗</a>'
